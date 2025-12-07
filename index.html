@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شجرة أوضاع الشطرنج</title>
+
+    <!-- Fonts: Cairo for Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chessboard CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-chess-knight"></i>
+            <h1>شجرة أوضاع الشطرنج</h1>
+        </div>
+        <div class="header-controls">
+            <button id="btnNewTree" class="btn btn-secondary" title="شجرة جديدة"><i class="fa-solid fa-file"></i>
+                جديد</button>
+            <button id="btnExport" class="btn btn-secondary" title="تصدير JSON"><i class="fa-solid fa-download"></i>
+                تصدير</button>
+            <button id="btnImport" class="btn btn-secondary" title="استيراد JSON"><i class="fa-solid fa-upload"></i>
+                استيراد</button>
+            <button id="btnToggleDrag" class="btn btn-outline" title="تمكين تحريك العقد">
+                <i class="fa-solid fa-lock"></i> تحريك: مقفل
+            </button>
+            <input type="file" id="fileInput" accept=".json" style="display: none;">
+        </div>
+    </header>
+
+    <main class="app-container">
+
+        <!-- Left Panel: Tree Visualization -->
+        <section class="tree-panel">
+            <div class="panel-header">
+                <h2><i class="fa-solid fa-diagram-project"></i> شجرة الافتتاحيات</h2>
+            </div>
+            <div id="treeContainer">
+                <!-- D3 Tree will be rendered here -->
+            </div>
+        </section>
+
+        <!-- Right Panel: Chess Board & Controls -->
+        <section class="board-panel">
+            <div class="board-wrapper" dir="ltr">
+                <div id="myBoard" style="width: 100%; max-width: 500px"></div>
+
+                <div class="board-controls">
+                    <button id="btnStepBack" class="btn btn-outline" title="نقلة للخلف"><i
+                            class="fa-solid fa-chevron-right"></i></button>
+                    <button id="btnResetBoard" class="btn btn-outline"><i class="fa-solid fa-rotate-left"></i></button>
+                    <button id="btnFlipBoard" class="btn btn-outline"><i class="fa-solid fa-arrows-rotate"></i></button>
+                    <button id="btnStepForward" class="btn btn-outline" title="نقلة للأمام"><i
+                            class="fa-solid fa-chevron-left"></i></button>
+                </div>
+
+                <div class="action-area">
+                    <div style="display: flex; gap: 10px; width: 100%;">
+                        <button id="btnAddNode" class="btn btn-primary" style="flex: 2;">
+                            <i class="fa-solid fa-plus-circle"></i> أضف للشجرة
+                        </button>
+                        <button id="btnLineMode" class="btn btn-secondary" style="flex: 1;"
+                            title="تفعيل وضع الخط (إضافة تلقائية)">
+                            <i class="fa-solid fa-route"></i> الخط
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status & Engine Eval (Restored) -->
+                <div id="statusMessage" class="alert alert-info text-center status-box" style="margin-top: 10px;">
+                    ...
+                </div>
+
+                <div id="evaluationBox" class="card p-3 mb-3 text-center"
+                    style="display: none; background: #2d2d2d; color: #fff; margin-top: 10px;">
+                    <strong>تقييم المحرك:</strong>
+                    <span id="evalScore" class="h4 ltr-text" dir="ltr">...</span>
+                </div>
+
+                <!-- Node Details Form -->
+                <div class="node-details" id="nodeDetails"
+                    style="margin-top: 20px; padding: 15px; background: #333; border-radius: 8px;">
+                    <h3><i class="fa-solid fa-pen-to-square"></i> تفاصيل الوضع الحالي</h3>
+                    <div class="form-group">
+                        <label for="nodeTitle">العنوان</label>
+                        <input type="text" id="nodeTitle" placeholder="مثلاً: دفاع صقلي، فخ..." class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="nodeNotes">ملاحظات</label>
+                        <textarea id="nodeNotes" rows="4" placeholder="اكتب ملاحظاتك..."
+                            class="form-control"></textarea>
+                    </div>
+                    <div class="details-actions" style="margin-top: 10px; display: flex; gap: 10px;">
+                        <button id="btnSaveDetails" class="btn btn-success" style="flex:1">حفظ</button>
+                        <button id="btnDeleteNode" class="btn btn-danger"
+                            style="background-color: #d32f2f; color: white;">
+                            <i class="fa-solid fa-trash"></i> حذف
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <!-- Stockfish Engine (Latest) -->
+    <script src="https://cdn.jsdelivr.net/npm/stockfish.js@latest/stockfish.js"></script>
+
+    <!-- App Script -->
+    <script src="script.js"></script>
+</body>
+
+</html>
